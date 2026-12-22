@@ -15,3 +15,30 @@ export const RING_DEFINITIONS = [
   { id: 'middle', label: 'Middle Ecliptic', radius: 185, stepDeg: 30, color: '#818cf8' },
   { id: 'inner', label: 'Inner Horizon', radius: 120, stepDeg: 45, color: '#f59e0b' },
 ];
+
+export const LEVELS = [
+  {
+    id: 1,
+    name: 'Sector I: North Star',
+    targetDestination: 'Polaris Beacon',
+    objective: 'Align the outer azimuth ring to 0° North.',
+    timeLimitSec: 120,
+    targetBearingDeg: 0,
+  },
+  {
+    id: 2,
+    name: 'Sector II: Orionis',
+    targetDestination: 'Orionis Gate',
+    objective: 'Synchronize azimuth and ecliptic rings to 45° NE.',
+    timeLimitSec: 150,
+    targetBearingDeg: 45,
+  },
+  {
+    id: 3,
+    name: 'Sector III: Zenith',
+    targetDestination: 'Zenith Core',
+    objective: 'Align all three planisphere rings to 135° SE.',
+    timeLimitSec: 180,
+    targetBearingDeg: 135,
+  },
+];

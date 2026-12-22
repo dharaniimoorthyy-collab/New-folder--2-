@@ -427,3 +427,231 @@ body {
     transform: translateY(0);
   }
 }
+
+/* Complete Gameplay HUD */
+.hud-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1rem 1.25rem;
+  background: linear-gradient(160deg, rgba(13, 23, 46, 0.92), rgba(8, 14, 30, 0.95));
+  border: 1px solid var(--border-gold);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+}
+
+.hud-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.hud-level-badge {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.hud-level-num {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: var(--accent-gold);
+  font-weight: 600;
+}
+
+.hud-level-name {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.hud-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.hud-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: var(--accent-cyan);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 0.92rem;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+.hud-timer.is-low {
+  border-color: rgba(245, 158, 11, 0.75);
+  color: var(--accent-amber);
+  animation: pulseGlow 1.2s ease-in-out infinite;
+}
+
+.btn.is-paused {
+  border-color: var(--accent-gold);
+  color: var(--accent-gold);
+}
+
+.hud-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.hud-metric-card {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.8rem;
+  background: rgba(15, 23, 42, 0.68);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.hud-metric-card:hover {
+  border-color: rgba(229, 193, 88, 0.45);
+  transform: translateY(-1px);
+}
+
+.metric-icon.cyan {
+  color: var(--accent-cyan);
+}
+
+.metric-icon.gold {
+  color: var(--accent-gold);
+}
+
+.metric-icon.amber {
+  color: var(--accent-amber);
+}
+
+.metric-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.metric-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.metric-value {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.star-row {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.star-filled {
+  color: var(--accent-gold);
+  filter: drop-shadow(0 0 6px rgba(229, 193, 88, 0.55));
+}
+
+.star-empty {
+  color: rgba(148, 163, 184, 0.35);
+}
+
+.hud-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.hud-objective {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  flex: 1 1 280px;
+}
+
+.objective-label {
+  color: var(--accent-gold);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  font-size: 0.75rem;
+}
+
+.objective-text {
+  color: var(--text-primary);
+}
+
+.hud-progress-wrap {
+  flex: 0 1 260px;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.progress-pct {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent-cyan);
+}
+
+.progress-track {
+  height: 7px;
+  background: rgba(15, 23, 42, 0.9);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-gold));
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+@keyframes pulseGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 rgba(245, 158, 11, 0);
+  }
+  50% {
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
+  }
+}
+
+@media (max-width: 860px) {
+  .hud-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .hud-metrics-grid {
+    grid-template-columns: 1fr;
+  }
+}

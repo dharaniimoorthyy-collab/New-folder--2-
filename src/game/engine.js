@@ -1,13 +1,20 @@
-import { RING_DEFINITIONS } from './constants.js';
+import { LEVELS, RING_DEFINITIONS } from './constants.js';
 
 /**
- * Creates the initial planisphere state.
- * Full puzzle/level logic will be expanded in later phases.
+ * Creates the initial planisphere state for a given level (1-3).
  */
-export function createInitialState() {
+export function createInitialState(levelId = 1) {
+  const level = LEVELS.find((l) => l.id === levelId) || LEVELS[0];
+
   return {
+    levelId: level.id,
     status: 'ready', // 'ready' | 'active' | 'paused'
     moves: 0,
+    timeRemaining: level.timeLimitSec,
+    compassBearingDeg: 0,
+    puzzleProgress: 0,
+    combo: 1,
+    starsCollected: 0,
     selectedRingId: RING_DEFINITIONS[0].id,
     rings: RING_DEFINITIONS.map((ring) => ({
       id: ring.id,
@@ -54,4 +61,14 @@ export function selectRing(state, ringId) {
  */
 export function resetPlanisphere() {
   return createInitialState();
+}
+
+/**
+ * Toggles between active/ready and paused states.
+ */
+export function togglePause(state) {
+  return {
+    ...state,
+    status: state.status === 'paused' ? 'active' : 'paused',
+  };
 }

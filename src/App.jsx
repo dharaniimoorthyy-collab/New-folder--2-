@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   createInitialState,
   resetPlanisphere,
   rotateRing,
   selectRing,
+  togglePause,
 } from './game/engine.js';
 import { CelestialBackdrop } from './components/CelestialBackdrop.jsx';
 import { MainMenu } from './components/MainMenu.jsx';
@@ -14,7 +15,20 @@ import { ControlPanel } from './components/ControlPanel.jsx';
 export default function App() {
   const [screen, setScreen] = useState('menu');
   const [activeModal, setActiveModal] = useState(null);
-  const [gameState, setGameState] = useState(() => createInitialState());
+  const [gameState, setGameState] = useState(() => createInitialState(1));
+
+  useEffect(() => {
+    if (screen !== 'game' || gameState.status === 'paused') return undefined;
+
+    const timer = setInterval(() => {
+      setGameState((prev) => {
+        if (prev.status === 'paused' || prev.timeRemaining <= 0) return prev;
+        return { ...prev, timeRemaining: prev.timeRemaining - 1 };
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [screen, gameState.status]);
 
   const handleMenuAction = (actionId) => {
     if (actionId === 'start') {
@@ -33,8 +47,12 @@ export default function App() {
     setGameState((prev) => rotateRing(prev, ringId, direction));
   };
 
+  const handleTogglePause = () => {
+    setGameState((prev) => togglePause(prev));
+  };
+
   const handleReset = () => {
-    setGameState(resetPlanisphere());
+    setGameState((prev) => resetPlanisphere(prev.levelId));
   };
 
   return (
@@ -50,9 +68,9 @@ export default function App() {
       ) : (
         <div className="app-shell">
           <HudBar
-            moves={gameState.moves}
-            status={gameState.status}
+            gameState={gameState}
             onReset={handleReset}
+            onTogglePause={handleTogglePause}
             onBackToMenu={() => setScreen('menu')}
           />
 
