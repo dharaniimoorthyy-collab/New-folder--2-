@@ -1,10 +1,21 @@
-import { Compass, RotateCcw } from 'lucide-react';
+import { Compass, RotateCcw, ArrowLeft } from 'lucide-react';
 import { GAME_META } from '../game/constants.js';
 
-export function HudBar({ moves, status, onReset }) {
+export function HudBar({ moves, status, onReset, onBackToMenu }) {
   return (
     <header className="hud-bar">
       <div className="hud-brand">
+        {onBackToMenu && (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={onBackToMenu}
+            title="Back to Main Menu"
+          >
+            <ArrowLeft size={16} />
+            <span>Menu</span>
+          </button>
+        )}
         <Compass className="hud-icon" size={22} />
         <div>
           <h1 className="hud-title">{GAME_META.title}</h1>
