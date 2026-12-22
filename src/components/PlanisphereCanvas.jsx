@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { CANVAS_CONFIG } from '../game/constants.js';
+import { CANVAS_CONFIG, LEVELS } from '../game/constants.js';
 import { renderPlanisphere } from '../game/renderer.js';
 
 function getPointerAngleDeg(canvas, clientX, clientY) {
@@ -14,6 +14,7 @@ export function PlanisphereCanvas({
   gameState,
   onRotateCompass,
   onSetCompassBearing,
+  onConnectNode,
 }) {
   const canvasRef = useRef(null);
   const displayBearingRef = useRef(gameState.compassBearingDeg);
@@ -69,6 +70,26 @@ export function PlanisphereCanvas({
 
   const handlePointerDown = (e) => {
     if (gameState.status === 'paused') return;
+
+    // Hit-test navigation nodes first
+    const rect = e.currentTarget.getBoundingClientRect();
+    const scaleX = CANVAS_CONFIG.width / rect.width;
+    const scaleY = CANVAS_CONFIG.height / rect.height;
+    const canvasX = (e.clientX - rect.left) * scaleX;
+    const canvasY = (e.clientY - rect.top) * scaleY;
+
+    const level = LEVELS.find((l) => l.id === gameState.levelId) || LEVELS[0];
+    const hitNode = level.nodes.find((n) => {
+      const dx = canvasX - n.x;
+      const dy = canvasY - n.y;
+      return Math.hypot(dx, dy) <= 22;
+    });
+
+    if (hitNode && onConnectNode) {
+      onConnectNode(hitNode.id);
+      return;
+    }
+
     dragStateRef.current = { active: true, moved: false };
     e.currentTarget.setPointerCapture(e.pointerId);
   };

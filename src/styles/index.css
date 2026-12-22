@@ -953,3 +953,31 @@ body {
   color: var(--accent-gold);
   font-weight: 600;
 }
+
+/* Path Connection Feedback */
+.canvas-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.path-feedback {
+  padding: 0.65rem 1rem;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-align: center;
+  animation: fadeInUp 0.2s ease-out;
+}
+
+.path-feedback.is-error {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fecaca;
+}
+
+.path-feedback.is-success {
+  background: rgba(229, 193, 88, 0.18);
+  border: 1px solid var(--accent-gold);
+  color: #fef3c7;
+}

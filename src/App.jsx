@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  connectNode,
   createInitialState,
   resetPlanisphere,
   rotateCompass,
@@ -90,6 +91,10 @@ export default function App() {
     setGameState((prev) => setCompassBearing(prev, deg));
   };
 
+  const handleConnectNode = (nodeId) => {
+    setGameState((prev) => connectNode(prev, nodeId));
+  };
+
   const handleTogglePause = () => {
     setGameState((prev) => togglePause(prev));
   };
@@ -132,11 +137,24 @@ export default function App() {
           />
 
           <main className="main-layout">
-            <PlanisphereCanvas
-              gameState={gameState}
-              onRotateCompass={handleRotateCompass}
-              onSetCompassBearing={handleSetCompassBearing}
-            />
+            <div className="canvas-column">
+              {gameState.pathError && (
+                <div className="path-feedback is-error" role="alert">
+                  {gameState.pathError}
+                </div>
+              )}
+              {gameState.portalActive && (
+                <div className="path-feedback is-success" role="status">
+                  Sky Portal Activated! Celestial route complete.
+                </div>
+              )}
+              <PlanisphereCanvas
+                gameState={gameState}
+                onRotateCompass={handleRotateCompass}
+                onSetCompassBearing={handleSetCompassBearing}
+                onConnectNode={handleConnectNode}
+              />
+            </div>
             <ControlPanel
               rings={gameState.rings}
               selectedRingId={gameState.selectedRingId}

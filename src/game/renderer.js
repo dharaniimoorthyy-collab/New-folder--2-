@@ -33,6 +33,9 @@ export function renderPlanisphere(ctx, state, displayBearingDeg = state.compassB
     drawRing(ctx, cx, cy, ring, isSelected);
   });
 
+  drawDirectionalPath(ctx, level.nodes, state.connectedNodeIds);
+  drawNavigationNodes(ctx, level.nodes, state.connectedNodeIds, state.portalActive);
+
   drawCenterCompass(ctx, cx, cy, displayBearingDeg, isAligned);
 }
 
@@ -142,4 +145,88 @@ function drawCenterCompass(ctx, cx, cy, bearingDeg, isAligned) {
   ctx.fill();
 
   ctx.restore();
+}
+
+function drawDirectionalPath(ctx, nodes, connectedNodeIds) {
+  if (connectedNodeIds.length < 2) return;
+  ctx.save();
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 3;
+  ctx.shadowColor = 'rgba(56, 189, 248, 0.6)';
+  ctx.shadowBlur = 8;
+
+  for (let i = 0; i < connectedNodeIds.length - 1; i++) {
+    const fromNode = nodes.find((n) => n.id === connectedNodeIds[i]);
+    const toNode = nodes.find((n) => n.id === connectedNodeIds[i + 1]);
+    if (!fromNode || !toNode) continue;
+
+    ctx.beginPath();
+    ctx.moveTo(fromNode.x, fromNode.y);
+    ctx.lineTo(toNode.x, toNode.y);
+    ctx.stroke();
+
+    // Directional arrowhead at midpoint
+    const midX = (fromNode.x + toNode.x) / 2;
+    const midY = (fromNode.y + toNode.y) / 2;
+    const angle = Math.atan2(toNode.y - fromNode.y, toNode.x - fromNode.x);
+
+    ctx.save();
+    ctx.translate(midX, midY);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.moveTo(8, 0);
+    ctx.lineTo(-6, -5);
+    ctx.lineTo(-6, 5);
+    ctx.closePath();
+    ctx.fillStyle = '#f59e0b';
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawNavigationNodes(ctx, nodes, connectedNodeIds, portalActive) {
+  const nextIndex = connectedNodeIds.length;
+
+  nodes.forEach((node, idx) => {
+    const isConnected = connectedNodeIds.includes(node.id);
+    const isNext = idx === nextIndex;
+    const isPortal = node.type === 'destination';
+
+    ctx.save();
+    ctx.translate(node.x, node.y);
+
+    if (isPortal && portalActive) {
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    } else if (isNext) {
+      ctx.beginPath();
+      ctx.arc(0, 0, 16, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    ctx.beginPath();
+    ctx.arc(0, 0, isPortal ? 12 : 9, 0, Math.PI * 2);
+    ctx.fillStyle = isConnected
+      ? '#f59e0b'
+      : isPortal
+        ? '#1e293b'
+        : '#0f172a';
+    ctx.fill();
+    ctx.strokeStyle = isConnected ? '#fef3c7' : '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.font = '600 11px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = isConnected ? '#fde68a' : '#cbd5e1';
+    ctx.fillText(node.label, 0, 24);
+
+    ctx.restore();
+  });
 }

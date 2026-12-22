@@ -15,6 +15,9 @@ export function createInitialState(levelId = 1) {
     puzzleProgress: 0,
     combo: 1,
     starsCollected: 0,
+    connectedNodeIds: [level.nodes[0].id],
+    pathError: null,
+    portalActive: false,
     selectedRingId: RING_DEFINITIONS[0].id,
     rings: RING_DEFINITIONS.map((ring) => ({
       id: ring.id,
@@ -143,5 +146,59 @@ export function setCompassBearing(state, rawDeg) {
   return {
     ...nextState,
     puzzleProgress: computePuzzleProgress(nextState),
+  };
+}
+
+/**
+ * Checks if compass orientation and constellation rings are aligned to the level target.
+ */
+export function isPlanisphereAligned(state) {
+  const level = LEVELS.find((l) => l.id === state.levelId) || LEVELS[0];
+  const compassOk = state.compassBearingDeg === level.targetBearingDeg;
+  const ringsOk = state.rings.every((r) => r.angleDeg === level.targetBearingDeg);
+  return compassOk && ringsOk;
+}
+
+/**
+ * Connects the next node in the directional path if valid.
+ * Destination portal activates only when the full path is connected AND aligned.
+ */
+export function connectNode(state, nodeId) {
+  if (state.status === 'paused' || state.portalActive) return state;
+
+  const level = LEVELS.find((l) => l.id === state.levelId) || LEVELS[0];
+  const nextIndex = state.connectedNodeIds.length;
+  const expectedNode = level.nodes[nextIndex];
+
+  if (!expectedNode || expectedNode.id !== nodeId) {
+    return {
+      ...state,
+      combo: 1,
+      pathError: 'Incorrect route order — follow the celestial sequence.',
+    };
+  }
+
+  if (expectedNode.type === 'destination' && !isPlanisphereAligned(state)) {
+    return {
+      ...state,
+      combo: 1,
+      pathError:
+        'Align compass bearing and constellation rings before opening the Sky Portal.',
+    };
+  }
+
+  const nextConnected = [...state.connectedNodeIds, nodeId];
+  const isComplete = nextConnected.length === level.nodes.length;
+
+  return {
+    ...state,
+    status: 'active',
+    moves: state.moves + 1,
+    combo: state.combo + 1,
+    connectedNodeIds: nextConnected,
+    pathError: null,
+    portalActive: isComplete,
+    starsCollected: isComplete ? 3 : state.starsCollected,
+    puzzleProgress: isComplete ? 100 : computePuzzleProgress(state),
   };
 }

@@ -28,6 +28,12 @@ export const LEVELS = [
     timeLimitSec: 120,
     targetBearingDeg: 0,
     accentColor: '#38bdf8',
+    nodes: [
+      { id: 'start', label: 'Origin', type: 'start', x: 320, y: 500 },
+      { id: 'dir-1', label: 'North Gate', type: 'direction', x: 320, y: 390 },
+      { id: 'star-1', label: 'Polaris', type: 'star', x: 320, y: 210 },
+      { id: 'destination', label: 'Polaris Portal', type: 'destination', x: 320, y: 110 },
+    ],
   },
   {
     id: 2,
@@ -40,6 +46,12 @@ export const LEVELS = [
     timeLimitSec: 150,
     targetBearingDeg: 45,
     accentColor: '#818cf8',
+    nodes: [
+      { id: 'start', label: 'Origin', type: 'start', x: 170, y: 470 },
+      { id: 'dir-1', label: 'NE Vector', type: 'direction', x: 250, y: 390 },
+      { id: 'star-1', label: 'Alnilam', type: 'star', x: 390, y: 250 },
+      { id: 'destination', label: 'Orionis Portal', type: 'destination', x: 480, y: 160 },
+    ],
   },
   {
     id: 3,
@@ -52,5 +64,11 @@ export const LEVELS = [
     timeLimitSec: 180,
     targetBearingDeg: 135,
     accentColor: '#f59e0b',
+    nodes: [
+      { id: 'start', label: 'Origin', type: 'start', x: 160, y: 160 },
+      { id: 'dir-1', label: 'SE Vector', type: 'direction', x: 250, y: 250 },
+      { id: 'star-1', label: 'Vega', type: 'star', x: 390, y: 390 },
+      { id: 'destination', label: 'Zenith Portal', type: 'destination', x: 480, y: 480 },
+    ],
   },
 ];
