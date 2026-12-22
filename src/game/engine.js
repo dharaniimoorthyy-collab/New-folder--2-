@@ -31,6 +31,7 @@ export function createInitialState(levelId = 1) {
  * Rotates a specific ring by its step angle in the given direction (+1 or -1).
  */
 export function rotateRing(state, ringId, direction = 1) {
+  if (state.status === 'paused') return state;
   const nextRings = state.rings.map((ring) => {
     if (ring.id !== ringId) return ring;
     const delta = ring.stepDeg * direction;
@@ -50,6 +51,7 @@ export function rotateRing(state, ringId, direction = 1) {
  * Selects the active ring for keyboard/control interactions.
  */
 export function selectRing(state, ringId) {
+  if (state.status === 'paused') return state;
   return {
     ...state,
     selectedRingId: ringId,

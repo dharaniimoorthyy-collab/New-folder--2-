@@ -13,12 +13,19 @@ import { LevelSelect } from './components/LevelSelect.jsx';
 import { HudBar } from './components/HudBar.jsx';
 import { PlanisphereCanvas } from './components/PlanisphereCanvas.jsx';
 import { ControlPanel } from './components/ControlPanel.jsx';
+import { PauseMenu } from './components/PauseMenu.jsx';
 
 export default function App() {
   const [screen, setScreen] = useState('menu'); // 'menu' | 'levels' | 'game'
   const [activeModal, setActiveModal] = useState(null);
   const [unlockedLevel, setUnlockedLevel] = useState(1);
   const [starsByLevel, setStarsByLevel] = useState({ 1: 0, 2: 0, 3: 0 });
+  const [settings, setSettings] = useState({
+    soundEnabled: true,
+    musicVolume: 70,
+    difficulty: 'Navigator',
+    animationsEnabled: true,
+  });
   const [gameState, setGameState] = useState(() => createInitialState(1));
 
   useEffect(() => {
@@ -88,6 +95,8 @@ export default function App() {
       {screen === 'menu' && (
         <MainMenu
           activeModal={activeModal}
+          settings={settings}
+          onChangeSettings={setSettings}
           onAction={handleMenuAction}
           onCloseModal={() => setActiveModal(null)}
         />
@@ -121,6 +130,16 @@ export default function App() {
               onRotate={handleRotate}
             />
           </main>
+
+          {gameState.status === 'paused' && (
+            <PauseMenu
+              settings={settings}
+              onChangeSettings={setSettings}
+              onResume={handleTogglePause}
+              onRestart={handleReset}
+              onMainMenu={() => setScreen('menu')}
+            />
+          )}
         </div>
       )}
     </>

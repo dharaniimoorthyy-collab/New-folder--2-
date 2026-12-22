@@ -8,6 +8,7 @@ import {
   X,
 } from 'lucide-react';
 import { GAME_META } from '../game/constants.js';
+import { SettingsPanel } from './SettingsPanel.jsx';
 
 const MENU_ITEMS = [
   { id: 'start', label: 'Start Game', icon: Play, primary: true },
@@ -17,7 +18,13 @@ const MENU_ITEMS = [
   { id: 'credits', label: 'Credits', icon: Award },
 ];
 
-export function MainMenu({ activeModal, onAction, onCloseModal }) {
+export function MainMenu({
+  activeModal,
+  settings,
+  onChangeSettings,
+  onAction,
+  onCloseModal,
+}) {
   return (
     <div className="menu-overlay">
       <div className="menu-card">
@@ -66,7 +73,13 @@ export function MainMenu({ activeModal, onAction, onCloseModal }) {
                 <X size={18} />
               </button>
             </div>
-            <div className="modal-body">{renderModalContent(activeModal)}</div>
+            <div className="modal-body">
+              {activeModal === 'settings' ? (
+                <SettingsPanel settings={settings} onChange={onChangeSettings} />
+              ) : (
+                renderModalContent(activeModal)
+              )}
+            </div>
           </div>
         </div>
       )}
