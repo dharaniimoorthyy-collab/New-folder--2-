@@ -655,3 +655,207 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* Level Selection Screen & Story Intro */
+.level-select-shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  animation: fadeInUp 0.4s ease-out;
+}
+
+.level-select-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.level-select-title {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.35rem;
+  letter-spacing: 0.12em;
+  color: var(--accent-gold);
+}
+
+.story-intro-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  background: linear-gradient(135deg, rgba(13, 23, 46, 0.9), rgba(15, 32, 62, 0.78));
+  border: 1px solid var(--border-gold);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.story-icon-wrap {
+  padding: 0.65rem;
+  border-radius: 12px;
+  background: rgba(229, 193, 88, 0.14);
+  border: 1px solid rgba(229, 193, 88, 0.35);
+  color: var(--accent-gold);
+  flex-shrink: 0;
+}
+
+.story-heading {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+  color: var(--accent-gold);
+  letter-spacing: 0.04em;
+}
+
+.story-text {
+  margin: 0;
+  line-height: 1.6;
+  font-size: 0.92rem;
+  color: var(--text-primary);
+}
+
+.levels-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.level-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.level-card.is-unlocked:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent-gold);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), 0 0 22px rgba(229, 193, 88, 0.16);
+}
+
+.level-card.is-locked {
+  opacity: 0.68;
+}
+
+.level-thumbnail {
+  position: relative;
+  height: 140px;
+  background: radial-gradient(circle at center, rgba(56, 189, 248, 0.14), rgba(5, 8, 17, 0.95));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.thumb-orbit {
+  position: absolute;
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--thumb-accent, var(--accent-cyan));
+  opacity: 0.65;
+}
+
+.thumb-compass {
+  color: var(--thumb-accent, var(--accent-cyan));
+}
+
+.thumb-lock-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 8, 20, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+}
+
+.difficulty-badge {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid var(--border-subtle);
+}
+
+.diff-initiate {
+  color: var(--accent-cyan);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.diff-navigator {
+  color: #a5b4fc;
+  border-color: rgba(129, 140, 248, 0.45);
+}
+
+.diff-master {
+  color: var(--accent-gold);
+  border-color: rgba(229, 193, 88, 0.5);
+}
+
+.level-card-body {
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  flex: 1;
+}
+
+.level-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.level-sector {
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  color: var(--accent-cyan);
+  font-weight: 600;
+}
+
+.level-card-title {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--text-primary);
+}
+
+.level-card-desc {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  flex: 1;
+}
+
+.level-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.level-dest {
+  font-size: 0.78rem;
+  color: var(--accent-gold);
+}
+
+@media (max-width: 900px) {
+  .levels-grid {
+    grid-template-columns: 1fr;
+  }
+}

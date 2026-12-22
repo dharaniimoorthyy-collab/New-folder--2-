@@ -6,15 +6,19 @@ import {
   selectRing,
   togglePause,
 } from './game/engine.js';
+import { LEVELS } from './game/constants.js';
 import { CelestialBackdrop } from './components/CelestialBackdrop.jsx';
 import { MainMenu } from './components/MainMenu.jsx';
+import { LevelSelect } from './components/LevelSelect.jsx';
 import { HudBar } from './components/HudBar.jsx';
 import { PlanisphereCanvas } from './components/PlanisphereCanvas.jsx';
 import { ControlPanel } from './components/ControlPanel.jsx';
 
 export default function App() {
-  const [screen, setScreen] = useState('menu');
+  const [screen, setScreen] = useState('menu'); // 'menu' | 'levels' | 'game'
   const [activeModal, setActiveModal] = useState(null);
+  const [unlockedLevel, setUnlockedLevel] = useState(1);
+  const [starsByLevel, setStarsByLevel] = useState({ 1: 0, 2: 0, 3: 0 });
   const [gameState, setGameState] = useState(() => createInitialState(1));
 
   useEffect(() => {
@@ -33,10 +37,32 @@ export default function App() {
   const handleMenuAction = (actionId) => {
     if (actionId === 'start') {
       setActiveModal(null);
+      setGameState(createInitialState(unlockedLevel));
       setScreen('game');
       return;
     }
+    if (actionId === 'levels') {
+      setActiveModal(null);
+      setScreen('levels');
+      return;
+    }
     setActiveModal(actionId);
+  };
+
+  const handleSelectLevel = (levelId) => {
+    if (levelId > unlockedLevel) return;
+    setGameState(createInitialState(levelId));
+    setScreen('game');
+  };
+
+  const handleCompleteLevel = (levelId, starsEarned) => {
+    setStarsByLevel((prev) => ({
+      ...prev,
+      [levelId]: Math.max(prev[levelId] || 0, starsEarned),
+    }));
+    if (levelId >= unlockedLevel && levelId < LEVELS.length) {
+      setUnlockedLevel(levelId + 1);
+    }
   };
 
   const handleSelectRing = (ringId) => {
@@ -59,19 +85,31 @@ export default function App() {
     <>
       <CelestialBackdrop />
 
-      {screen === 'menu' ? (
+      {screen === 'menu' && (
         <MainMenu
           activeModal={activeModal}
           onAction={handleMenuAction}
           onCloseModal={() => setActiveModal(null)}
         />
-      ) : (
+      )}
+
+      {screen === 'levels' && (
+        <LevelSelect
+          unlockedLevel={unlockedLevel}
+          starsByLevel={starsByLevel}
+          onSelectLevel={handleSelectLevel}
+          onBack={() => setScreen('menu')}
+        />
+      )}
+
+      {screen === 'game' && (
         <div className="app-shell">
           <HudBar
             gameState={gameState}
             onReset={handleReset}
             onTogglePause={handleTogglePause}
             onBackToMenu={() => setScreen('menu')}
+            onCompleteLevel={handleCompleteLevel}
           />
 
           <main className="main-layout">

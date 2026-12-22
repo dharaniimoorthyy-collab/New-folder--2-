@@ -20,25 +20,37 @@ export const LEVELS = [
   {
     id: 1,
     name: 'Sector I: North Star',
+    difficulty: 'Initiate',
     targetDestination: 'Polaris Beacon',
+    description:
+      'Rotate the outer star mask to align the Polaris constellation and open the first sky portal.',
     objective: 'Align the outer azimuth ring to 0° North.',
     timeLimitSec: 120,
     targetBearingDeg: 0,
+    accentColor: '#38bdf8',
   },
   {
     id: 2,
     name: 'Sector II: Orionis',
+    difficulty: 'Navigator',
     targetDestination: 'Orionis Gate',
+    description:
+      'Synchronize dual celestial rings to trace Orionis’ belt and bridge the astral navigation path.',
     objective: 'Synchronize azimuth and ecliptic rings to 45° NE.',
     timeLimitSec: 150,
     targetBearingDeg: 45,
+    accentColor: '#818cf8',
   },
   {
     id: 3,
     name: 'Sector III: Zenith',
+    difficulty: 'Master',
     targetDestination: 'Zenith Core',
+    description:
+      'Master all three planisphere rings under cosmic drift to unlock the final Zenith sky portal.',
     objective: 'Align all three planisphere rings to 135° SE.',
     timeLimitSec: 180,
     targetBearingDeg: 135,
+    accentColor: '#f59e0b',
   },
 ];
