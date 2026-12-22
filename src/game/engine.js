@@ -14,6 +14,7 @@ export function createInitialState(levelId = 1) {
     compassBearingDeg: 0,
     puzzleProgress: 0,
     combo: 1,
+    score: 0,
     starsCollected: 0,
     connectedNodeIds: [level.nodes[0].id],
     pathError: null,
@@ -189,16 +190,55 @@ export function connectNode(state, nodeId) {
 
   const nextConnected = [...state.connectedNodeIds, nodeId];
   const isComplete = nextConnected.length === level.nodes.length;
+  const nextCombo = state.combo + 1;
+  const stepPoints = 150 * state.combo;
+
+  let totalScore = state.score + stepPoints;
+  let stars = state.starsCollected;
+
+  if (isComplete) {
+    const timeBonus = state.timeRemaining * 10;
+    const efficiencyBonus = Math.max(0, 500 - state.moves * 15);
+    totalScore += timeBonus + efficiencyBonus;
+
+    const timeRatio = state.timeRemaining / level.timeLimitSec;
+    stars = timeRatio >= 0.5 ? 3 : timeRatio >= 0.25 ? 2 : 1;
+  }
 
   return {
     ...state,
-    status: 'active',
+    status: isComplete ? 'completed' : 'active',
     moves: state.moves + 1,
-    combo: state.combo + 1,
+    combo: nextCombo,
+    score: totalScore,
     connectedNodeIds: nextConnected,
     pathError: null,
     portalActive: isComplete,
-    starsCollected: isComplete ? 3 : state.starsCollected,
+    starsCollected: stars,
     puzzleProgress: isComplete ? 100 : computePuzzleProgress(state),
+  };
+}
+
+/**
+ * Advances the countdown timer by 1 second; triggers game-over at 0.
+ */
+export function tickTimer(state) {
+  if (
+    state.status === 'paused' ||
+    state.status === 'completed' ||
+    state.status === 'gameover'
+  ) {
+    return state;
+  }
+  if (state.timeRemaining <= 1) {
+    return {
+      ...state,
+      timeRemaining: 0,
+      status: 'gameover',
+    };
+  }
+  return {
+    ...state,
+    timeRemaining: state.timeRemaining - 1,
   };
 }

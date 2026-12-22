@@ -7,6 +7,7 @@ import {
   rotateRing,
   selectRing,
   setCompassBearing,
+  tickTimer,
   togglePause,
 } from './game/engine.js';
 import { LEVELS } from './game/constants.js';
@@ -17,6 +18,7 @@ import { HudBar } from './components/HudBar.jsx';
 import { PlanisphereCanvas } from './components/PlanisphereCanvas.jsx';
 import { ControlPanel } from './components/ControlPanel.jsx';
 import { PauseMenu } from './components/PauseMenu.jsx';
+import { ResultModal } from './components/ResultModal.jsx';
 
 export default function App() {
   const [screen, setScreen] = useState('menu'); // 'menu' | 'levels' | 'game'
@@ -32,17 +34,27 @@ export default function App() {
   const [gameState, setGameState] = useState(() => createInitialState(1));
 
   useEffect(() => {
-    if (screen !== 'game' || gameState.status === 'paused') return undefined;
+    if (
+      screen !== 'game' ||
+      gameState.status === 'paused' ||
+      gameState.status === 'completed' ||
+      gameState.status === 'gameover'
+    ) {
+      return undefined;
+    }
 
     const timer = setInterval(() => {
-      setGameState((prev) => {
-        if (prev.status === 'paused' || prev.timeRemaining <= 0) return prev;
-        return { ...prev, timeRemaining: prev.timeRemaining - 1 };
-      });
+      setGameState((prev) => tickTimer(prev));
     }, 1000);
 
     return () => clearInterval(timer);
   }, [screen, gameState.status]);
+
+  useEffect(() => {
+    if (gameState.status === 'completed') {
+      handleCompleteLevel(gameState.levelId, gameState.starsCollected);
+    }
+  }, [gameState.status, gameState.levelId, gameState.starsCollected]);
 
   const handleMenuAction = (actionId) => {
     if (actionId === 'start') {
@@ -171,6 +183,15 @@ export default function App() {
               onChangeSettings={setSettings}
               onResume={handleTogglePause}
               onRestart={handleReset}
+              onMainMenu={() => setScreen('menu')}
+            />
+          )}
+
+          {(gameState.status === 'completed' || gameState.status === 'gameover') && (
+            <ResultModal
+              gameState={gameState}
+              onNextLevel={() => handleSelectLevel(gameState.levelId + 1)}
+              onRetry={handleReset}
               onMainMenu={() => setScreen('menu')}
             />
           )}

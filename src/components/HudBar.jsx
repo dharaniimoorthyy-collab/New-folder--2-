@@ -107,8 +107,13 @@ export function HudBar({
         <div className="hud-metric-card">
           <Flame size={16} className="metric-icon amber" />
           <div className="metric-body">
-            <span className="metric-label">COMBO</span>
-            <span className="metric-value">x{gameState.combo}</span>
+            <span className="metric-label">COMBO / SCORE</span>
+            <span
+              key={gameState.combo}
+              className={`metric-value ${gameState.combo > 1 ? 'combo-pop' : ''}`}
+            >
+              x{gameState.combo} · {gameState.score}
+            </span>
           </div>
         </div>
 
