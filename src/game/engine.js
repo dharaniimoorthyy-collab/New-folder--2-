@@ -1,0 +1,57 @@
+import { RING_DEFINITIONS } from './constants.js';
+
+/**
+ * Creates the initial planisphere state.
+ * Full puzzle/level logic will be expanded in later phases.
+ */
+export function createInitialState() {
+  return {
+    status: 'ready', // 'ready' | 'active' | 'paused'
+    moves: 0,
+    selectedRingId: RING_DEFINITIONS[0].id,
+    rings: RING_DEFINITIONS.map((ring) => ({
+      id: ring.id,
+      label: ring.label,
+      radius: ring.radius,
+      stepDeg: ring.stepDeg,
+      color: ring.color,
+      angleDeg: 0,
+    })),
+  };
+}
+
+/**
+ * Rotates a specific ring by its step angle in the given direction (+1 or -1).
+ */
+export function rotateRing(state, ringId, direction = 1) {
+  const nextRings = state.rings.map((ring) => {
+    if (ring.id !== ringId) return ring;
+    const delta = ring.stepDeg * direction;
+    const normalized = (ring.angleDeg + delta + 360) % 360;
+    return { ...ring, angleDeg: normalized };
+  });
+
+  return {
+    ...state,
+    status: 'active',
+    moves: state.moves + 1,
+    rings: nextRings,
+  };
+}
+
+/**
+ * Selects the active ring for keyboard/control interactions.
+ */
+export function selectRing(state, ringId) {
+  return {
+    ...state,
+    selectedRingId: ringId,
+  };
+}
+
+/**
+ * Resets the planisphere state to its initial configuration.
+ */
+export function resetPlanisphere() {
+  return createInitialState();
+}
