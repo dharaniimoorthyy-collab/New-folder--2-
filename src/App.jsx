@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import {
   createInitialState,
   resetPlanisphere,
+  rotateCompass,
   rotateRing,
   selectRing,
+  setCompassBearing,
   togglePause,
 } from './game/engine.js';
 import { LEVELS } from './game/constants.js';
@@ -80,6 +82,14 @@ export default function App() {
     setGameState((prev) => rotateRing(prev, ringId, direction));
   };
 
+  const handleRotateCompass = (deltaDeg) => {
+    setGameState((prev) => rotateCompass(prev, deltaDeg));
+  };
+
+  const handleSetCompassBearing = (deg) => {
+    setGameState((prev) => setCompassBearing(prev, deg));
+  };
+
   const handleTogglePause = () => {
     setGameState((prev) => togglePause(prev));
   };
@@ -122,12 +132,18 @@ export default function App() {
           />
 
           <main className="main-layout">
-            <PlanisphereCanvas gameState={gameState} />
+            <PlanisphereCanvas
+              gameState={gameState}
+              onRotateCompass={handleRotateCompass}
+              onSetCompassBearing={handleSetCompassBearing}
+            />
             <ControlPanel
               rings={gameState.rings}
               selectedRingId={gameState.selectedRingId}
+              compassBearingDeg={gameState.compassBearingDeg}
               onSelectRing={handleSelectRing}
               onRotate={handleRotate}
+              onRotateCompass={handleRotateCompass}
             />
           </main>
 

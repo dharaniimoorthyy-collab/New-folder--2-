@@ -2,17 +2,95 @@ import { useEffect, useRef } from 'react';
 import { CANVAS_CONFIG } from '../game/constants.js';
 import { renderPlanisphere } from '../game/renderer.js';
 
-export function PlanisphereCanvas({ gameState }) {
-  const canvasRef = useRef(null);
+function getPointerAngleDeg(canvas, clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const rad = Math.atan2(clientY - cy, clientX - cx);
+  return ((rad * 180) / Math.PI + 90 + 360) % 360;
+}
 
+export function PlanisphereCanvas({
+  gameState,
+  onRotateCompass,
+  onSetCompassBearing,
+}) {
+  const canvasRef = useRef(null);
+  const displayBearingRef = useRef(gameState.compassBearingDeg);
+  const dragStateRef = useRef({ active: false, moved: false });
+
+  // Smoothly animate compass needle toward target bearing
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) return undefined;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) return undefined;
 
-    renderPlanisphere(ctx, gameState);
+    let animId = 0;
+
+    const tick = () => {
+      const target = gameState.compassBearingDeg;
+      const current = displayBearingRef.current;
+      let diff = ((target - current + 540) % 360) - 180;
+
+      if (Math.abs(diff) < 0.25) {
+        displayBearingRef.current = target;
+      } else {
+        displayBearingRef.current = (current + diff * 0.22 + 360) % 360;
+      }
+
+      renderPlanisphere(ctx, gameState, displayBearingRef.current);
+
+      if (Math.abs(diff) >= 0.25) {
+        animId = requestAnimationFrame(tick);
+      }
+    };
+
+    animId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(animId);
   }, [gameState]);
+
+  // Keyboard navigation (ArrowLeft / ArrowRight / A / D)
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (gameState.status === 'paused') return;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+        e.preventDefault();
+        onRotateCompass(-15);
+      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+        e.preventDefault();
+        onRotateCompass(15);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [gameState.status, onRotateCompass]);
+
+  const handlePointerDown = (e) => {
+    if (gameState.status === 'paused') return;
+    dragStateRef.current = { active: true, moved: false };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e) => {
+    if (!dragStateRef.current.active || gameState.status === 'paused') return;
+    dragStateRef.current.moved = true;
+    const angle = getPointerAngleDeg(e.currentTarget, e.clientX, e.clientY);
+    onSetCompassBearing(angle);
+  };
+
+  const handlePointerUp = (e) => {
+    if (!dragStateRef.current.active) return;
+    const wasMoved = dragStateRef.current.moved;
+    dragStateRef.current.active = false;
+
+    if (!wasMoved && gameState.status !== 'paused') {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const isRightHalf = e.clientX >= rect.left + rect.width / 2;
+      onRotateCompass(isRightHalf ? 15 : -15);
+    }
+  };
 
   return (
     <div className="canvas-frame">
@@ -22,6 +100,9 @@ export function PlanisphereCanvas({ gameState }) {
         height={CANVAS_CONFIG.height}
         className="planisphere-canvas"
         aria-label="Compass Planisphere interactive canvas"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
       />
     </div>
   );

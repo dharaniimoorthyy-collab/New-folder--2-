@@ -1,6 +1,13 @@
-import { RotateCcw, RotateCw, Layers } from 'lucide-react';
+import { RotateCcw, RotateCw, Layers, Compass } from 'lucide-react';
 
-export function ControlPanel({ rings, selectedRingId, onSelectRing, onRotate }) {
+export function ControlPanel({
+  rings,
+  selectedRingId,
+  compassBearingDeg,
+  onSelectRing,
+  onRotate,
+  onRotateCompass,
+}) {
   const activeRing = rings.find((r) => r.id === selectedRingId);
 
   return (
@@ -49,6 +56,31 @@ export function ControlPanel({ rings, selectedRingId, onSelectRing, onRotate }) 
           >
             <RotateCw size={16} />
             <span>+{activeRing?.stepDeg ?? 0}° CW</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="panel-section">
+        <div className="panel-heading">
+          <Compass size={16} />
+          <span>Compass ({compassBearingDeg}°)</span>
+        </div>
+        <div className="rotate-actions">
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => onRotateCompass(-15)}
+          >
+            <RotateCcw size={16} />
+            <span>-15° CCW</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => onRotateCompass(15)}
+          >
+            <RotateCw size={16} />
+            <span>+15° CW</span>
           </button>
         </div>
       </div>

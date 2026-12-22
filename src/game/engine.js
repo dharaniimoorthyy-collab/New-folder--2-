@@ -74,3 +74,74 @@ export function togglePause(state) {
     status: state.status === 'paused' ? 'active' : 'paused',
   };
 }
+
+/**
+ * Snaps any angle in degrees to the nearest valid step (default 15°).
+ */
+export function snapAngle(deg, step = 15) {
+  const normalized = ((deg % 360) + 360) % 360;
+  return (Math.round(normalized / step) * step) % 360;
+}
+
+/**
+ * Computes puzzle progress (0-100%) from compass orientation and ring alignment.
+ */
+export function computePuzzleProgress(state) {
+  const level = LEVELS.find((l) => l.id === state.levelId) || LEVELS[0];
+  const target = level.targetBearingDeg;
+
+  const compassDiff = Math.min(
+    Math.abs(state.compassBearingDeg - target),
+    360 - Math.abs(state.compassBearingDeg - target)
+  );
+  const compassScore = Math.max(0, 1 - compassDiff / 180) * 50;
+
+  const ringScores = state.rings.map((ring) => {
+    const diff = Math.min(
+      Math.abs(ring.angleDeg - target),
+      360 - Math.abs(ring.angleDeg - target)
+    );
+    return Math.max(0, 1 - diff / 180);
+  });
+  const avgRingScore =
+    (ringScores.reduce((sum, s) => sum + s, 0) / state.rings.length) * 50;
+
+  return Math.round(compassScore + avgRingScore);
+}
+
+/**
+ * Rotates the compass by deltaDeg (snapped to 15° increments) and updates progress.
+ */
+export function rotateCompass(state, deltaDeg) {
+  if (state.status === 'paused') return state;
+  const nextBearing = snapAngle(state.compassBearingDeg + deltaDeg, 15);
+  const nextState = {
+    ...state,
+    status: 'active',
+    moves: state.moves + 1,
+    compassBearingDeg: nextBearing,
+  };
+  return {
+    ...nextState,
+    puzzleProgress: computePuzzleProgress(nextState),
+  };
+}
+
+/**
+ * Sets the compass bearing directly (snapped to 15° increments).
+ */
+export function setCompassBearing(state, rawDeg) {
+  if (state.status === 'paused') return state;
+  const nextBearing = snapAngle(rawDeg, 15);
+  if (nextBearing === state.compassBearingDeg) return state;
+  const nextState = {
+    ...state,
+    status: 'active',
+    moves: state.moves + 1,
+    compassBearingDeg: nextBearing,
+  };
+  return {
+    ...nextState,
+    puzzleProgress: computePuzzleProgress(nextState),
+  };
+}
